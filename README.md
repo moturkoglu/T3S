@@ -86,11 +86,6 @@ ETH Zurich, Switzerland
 
 📄 **[Read the paper on arXiv](https://arxiv.org/abs/2506.12885)**
 
-## Code
-
-The implementation used in the paper will be released in this repository.
-
-**Repository:** https://github.com/moturkoglu/T3S
 
 ## Citation
 
