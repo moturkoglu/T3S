@@ -106,4 +106,4 @@ If you use T³S, please cite:
 
 This entry cites the current arXiv version. It can be replaced with the final proceedings citation once available.
 
-If you use the **SwissCrop data**, please also cite the **SwissCrop25 dataset paper**. See the citation information on the [SwissCrop25 Hugging Face page](https://huggingface.co/datasets/EOA-team/SwissCrop25).
+If you use the **SwissCrop data**, please also consider to cite the **SwissCrop25 dataset paper**. See the citation information on the [SwissCrop25 Hugging Face page](https://huggingface.co/datasets/EOA-team/SwissCrop25).
