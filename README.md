@@ -19,7 +19,7 @@ Crop development does not strictly follow calendar time. Depending on temperatur
 
 This simple input-level strategy:
 
-- improves cross-year and cross-region generalization,
+- improves cross-year generalization,
 - substantially improves uncertainty calibration,
 - remains effective in low-data and early-season settings,
 - requires no architectural modification, and
@@ -37,9 +37,9 @@ T³S uses accumulated temperature as a proxy for crop development.
 
 <p align="center">
   <em>
-    Overview of T³S. Instead of sampling observations at uniform calendar-time
-    intervals, T³S re-indexes the season by cumulative growing degree days (cGDD)
-    and samples observations at equal thermal-time intervals.
+    Overview of T³S. Instead of sampling observations at uniform calendar-time intervals,
+    T³S re-indexes the season using cumulative growing degree days (cGDD) and samples
+    observations at equal thermal-time intervals.
   </em>
 </p>
 
@@ -73,8 +73,6 @@ The resulting sequence can be passed directly to the downstream model.
 
 **No architecture changes are required.**
 
-The central idea is simple:
-
 > **Calendar time tells us when an observation was acquired; thermal time better reflects where the crop is in its development.**
 
 Because thermal time accumulates faster under warmer conditions and slower under colder conditions, T³S naturally adapts the temporal sampling density to crop development.
@@ -93,9 +91,9 @@ On the SwissCrop cross-year benchmark, T³S consistently improves both predictiv
 | Deformable Sampling | 75.4 | 20.5 | 60.5 | 6.3 |
 | **T³S + U-TAE** | **77.0** | **21.5** | **62.6** | **1.1** |
 
-Compared with the standard calendar-time U-TAE baseline, T³S provides a substantial gain in accuracy while reducing calibration error by nearly **5×**.
+Compared with the standard calendar-time U-TAE baseline, T³S improves accuracy from **71.2% to 77.0%** while reducing expected calibration error from **5.1% to 1.1%**.
 
-T³S also improves performance when applied to a pretrained Earth observation foundation model and improves cross-region transfer on the TimeMatch benchmark.
+T³S also improves performance when applied to a pretrained Earth observation foundation model, showing that the approach is not tied to a particular architecture.
 
 ---
 
@@ -107,7 +105,7 @@ A common approach is to **encode thermal time inside the model**, for example th
 
 T³S instead uses thermal information to determine **which observations are presented to the model**.
 
-In our comparison, both approaches use the same cloud-aware observation selection mechanism, allowing us to isolate the effect of **sampling versus encoding**.
+To isolate this difference, both approaches use the same cloud-aware observation selection strategy: thermal positional encoding injects thermal information into the model, whereas T³S uses thermal information directly for temporal sampling.
 
 | Setting | Method | Accuracy ↑ | ECE ↓ |
 |---|---|---:|---:|
@@ -118,12 +116,14 @@ In our comparison, both approaches use the same cloud-aware observation selectio
 | 10% labels | DS + TPE | 69.0 | 4.3 |
 | 10% labels | **T³S** | **72.3** | **1.5** |
 
-Sampling provides several practical advantages:
+### Why sampling?
+
+T³S operates at the input level and therefore:
 
 - works with CNN and RNN backbones that do not use positional encodings,
 - works with embedding-based Earth observation pipelines,
-- can be applied to pretrained models without modifying their architecture,
-- can be used without introducing additional trainable components.
+- can be applied without changing the downstream model architecture, and
+- can be used with pretrained models without introducing additional trainable components.
 
 ---
 
@@ -131,36 +131,19 @@ Sampling provides several practical advantages:
 
 T³S remains effective under realistic operational constraints.
 
-### Early-season crop mapping
+### Early-season prediction
 
-When only observations from the first part of the growing season are available, T³S maintains higher accuracy and substantially better uncertainty calibration.
+Crop maps are often needed before the end of the growing season, when only part of the satellite time series is available.
+
+T³S remains more accurate and substantially better calibrated in this setting, reaching **68.2% accuracy and 3.4% ECE** compared with **64.2% accuracy and 12.1% ECE** for the thermal-encoding baseline.
 
 ### Limited labels
 
 T³S is also robust when only a fraction of the training labels are available.
 
-With only **10% of the labels**, T³S still reaches **72.3% accuracy**, surpassing the standard U-TAE model trained with the full dataset.
+With only **10% of the labels**, T³S reaches **72.3% accuracy**, surpassing the standard full-data U-TAE baseline of **71.2%**.
 
-This makes thermal-time sampling particularly useful in settings where annotated crop data are scarce or predictions are required before the end of the growing season.
-
----
-
-## Cross-Region Generalization
-
-The benefits of thermal-time sampling are not limited to cross-year transfer within Switzerland.
-
-On the **TimeMatch** benchmark, T³S also improves transfer between Denmark and southern France using a different model backbone.
-
-| Transfer | Method | Accuracy ↑ | F1 ↑ | ECE ↓ |
-|---|---|---:|---:|---:|
-| South of France → Denmark | PSE+LTAE | 31.6 | 31.8 | 37.9 |
-| South of France → Denmark | TPE | 27.3 | 26.4 | 44.0 |
-| South of France → Denmark | **T³S + PSE+LTAE** | **38.6** | **36.4** | **31.0** |
-| Denmark → South of France | PSE+LTAE | 36.5 | 36.3 | 37.3 |
-| Denmark → South of France | TPE | 47.4 | 49.7 | 26.3 |
-| Denmark → South of France | **T³S + PSE+LTAE** | **57.7** | **59.2** | **7.2** |
-
-These results indicate that thermal-time alignment can help reduce temporal distribution shifts not only between years, but also across geographically distinct growing environments.
+This makes thermal-time sampling particularly useful when annotated crop data are scarce or predictions are required early in the growing season.
 
 ---
 
@@ -180,7 +163,7 @@ The dataset combines:
 
 - multi-year Sentinel-2 satellite image time series,
 - field-level crop labels,
-- daily temperature information,
+- daily temperature information, and
 - country-scale coverage of Switzerland.
 
 If you use the **SwissCrop subset introduced with T³S**, please cite **both the T³S paper and the SwissCrop25 dataset paper**.
