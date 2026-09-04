@@ -97,56 +97,6 @@ T³S also improves performance when applied to a pretrained Earth observation fo
 
 ---
 
-## Sampling vs. Encoding
-
-Temperature information can be incorporated into crop mapping models in different ways.
-
-A common approach is to **encode thermal time inside the model**, for example through thermal positional encoding.
-
-T³S instead uses thermal information to determine **which observations are presented to the model**.
-
-To isolate this difference, both approaches use the same cloud-aware observation selection strategy: thermal positional encoding injects thermal information into the model, whereas T³S uses thermal information directly for temporal sampling.
-
-| Setting | Method | Accuracy ↑ | ECE ↓ |
-|---|---|---:|---:|
-| Leave-one-year-out | DS + TPE | 76.4 | 6.3 |
-| Leave-one-year-out | **T³S** | **77.0** | **1.1** |
-| Early-season prediction | DS + TPE | 64.2 | 12.1 |
-| Early-season prediction | **T³S** | **68.2** | **3.4** |
-| 10% labels | DS + TPE | 69.0 | 4.3 |
-| 10% labels | **T³S** | **72.3** | **1.5** |
-
-### Why sampling?
-
-T³S operates at the input level and therefore:
-
-- works with CNN and RNN backbones that do not use positional encodings,
-- works with embedding-based Earth observation pipelines,
-- can be applied without changing the downstream model architecture, and
-- can be used with pretrained models without introducing additional trainable components.
-
----
-
-## Operational Robustness
-
-T³S remains effective under realistic operational constraints.
-
-### Early-season prediction
-
-Crop maps are often needed before the end of the growing season, when only part of the satellite time series is available.
-
-T³S remains more accurate and substantially better calibrated in this setting, reaching **68.2% accuracy and 3.4% ECE** compared with **64.2% accuracy and 12.1% ECE** for the thermal-encoding baseline.
-
-### Limited labels
-
-T³S is also robust when only a fraction of the training labels are available.
-
-With only **10% of the labels**, T³S reaches **72.3% accuracy**, surpassing the standard full-data U-TAE baseline of **71.2%**.
-
-This makes thermal-time sampling particularly useful when annotated crop data are scarce or predictions are required early in the growing season.
-
----
-
 ## SwissCrop Dataset
 
 The paper introduces **SwissCrop**, a country-scale, multi-year Sentinel-2 crop mapping dataset for Switzerland paired with daily temperature data.
