@@ -170,22 +170,6 @@ If you use the **SwissCrop subset introduced with T³S**, please cite **both the
 
 ---
 
-## Paper
-
-### T³S: Think in Thermal Time for Generalizable Crop Mapping from Satellite Image Time Series
-
-**Accepted at the 11th Workshop on Computer Vision in Plant Phenotyping and Agriculture (CVPPA), ECCV 2026.**
-
-**Mehmet Ozgur Turkoglu, Sélène Ledain, Thomas Lauber, Jeffrey Zweidler, and Helge Aasen**
-
-Earth Observation of Agroecosystems Team, Agroscope, Switzerland  
-ETH Zurich, Switzerland
-
-📄 **[Read the paper on arXiv](https://arxiv.org/abs/2506.12885)**  
-🌱 **[CVPPA 2026 Proceedings](https://cvppa2026.github.io/proceedings)**
-
----
-
 ## Citation
 
 If you use T³S, please cite:
