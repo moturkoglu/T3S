@@ -32,7 +32,7 @@ This simple input-level strategy:
 T³S uses accumulated temperature as a proxy for crop development.
 
 <p align="center">
-  <img src="assets/t3s_method_figure.png" width="900">
+  <img src="assets/method.jpg" width="900">
 </p>
 
 <p align="center">
