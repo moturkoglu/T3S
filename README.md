@@ -7,8 +7,6 @@ Official repository for **T³S (Thermal Time-based Temporal Sampling)**, a simpl
 📄 **Paper:** [arXiv:2506.12885](https://arxiv.org/abs/2506.12885)  
 🌱 **CVPPA 2026:** [Workshop Proceedings](https://cvppa2026.github.io/proceedings)
 
-> **Code release:** implementation and reproducibility scripts will be added to this repository.
-
 ---
 
 ## TL;DR
@@ -97,6 +95,51 @@ T³S also improves performance when applied to a pretrained Earth observation fo
 
 ---
 
+## Code
+
+Minimal code for the SwissCrop cross-year experiments (train 2021, validate 2022, test 2023) with U-TAE.
+
+### Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+### Data
+
+```
+data/
+├── sentinel2/                 # Sentinel-2 tiles: <tile>.zarr (s2_B02 ... s2_B12, time, s2_mask)
+├── Crop_GTs/
+│   ├── Crop_GTs_2021/         # labels: <tile>.zarr (lnf_code)
+│   ├── Crop_GTs_2022/
+│   └── Crop_GTs_2023/
+└── Temp_Calendar/
+    ├── 2021/                  # cGDD calendars: <tile>.zarr (temperature_calendar)
+    ├── 2022/
+    └── 2023/
+```
+
+LNF codes are mapped to crop classes using `label_sheet.csv`. Use `--s2_dir`, `--gt_dir` and `--temp_dir` to point to your data folders.
+
+### Training
+
+T³S + U-TAE:
+
+```bash
+torchrun --nproc_per_node=2 train.py --method t3s --res_dir ./results/t3s
+```
+
+U-TAE baseline (uniform calendar-time sampling):
+
+```bash
+torchrun --nproc_per_node=2 train.py --method utae --res_dir ./results/utae
+```
+
+Every `--val_every` epochs the model is evaluated on the validation and test years. The checkpoint with the best validation mIoU is saved to `<res_dir>/model.pth` and its test metrics (accuracy, mIoU, F1, ECE, NLL, Brier) are written to `<res_dir>/test_metrics.json`.
+
+---
+
 ## SwissCrop Dataset
 
 The paper introduces **SwissCrop**, a country-scale, multi-year Sentinel-2 crop mapping dataset for Switzerland paired with daily temperature data.
@@ -135,3 +178,8 @@ If you use T³S, please cite:
   primaryClass  = {cs.CV},
   doi           = {10.48550/arXiv.2506.12885}
 }
+```
+
+## Acknowledgements
+
+The U-TAE / L-TAE implementation is adapted from [utae-paps](https://github.com/VSainteuf/utae-paps).
